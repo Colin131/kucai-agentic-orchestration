@@ -1,68 +1,59 @@
-# ORG — 团队花名册
+# ORG — Team Roster
 
-> 这个文件是 PM 维护的实时组织状态。每次招聘、解雇、转岗、改 spec 都要更新这里。
+> PM maintains this as the live organization state. Hiring, deactivation, role changes, and spec changes are recorded here.
 
----
+## Agent Format — Codex Native Wiring
 
-## Agent 格式（native Claude Code wiring）
+- **PM = main Codex session**. Its behavior comes from [AGENTS.md](AGENTS.md). PM is not a subagent.
+- **Active agents** live in `.codex/agents/<name>.toml`. Each file is one Codex custom agent.
+- **Slot agents** live in `templates/codex-slot-agents/` and are not active. Hiring means copying a slot TOML into `.codex/agents/` after a decision.
+- Historical Claude Code files remain for reference only: `CLAUDE.md`, `.claude/agents/*.md`, `BOOTSTRAP.md`.
 
-- **PM = 主 session**：行为来自根目录 [CLAUDE.md](CLAUDE.md)（fork 后打开 claude 即是 PM）。PM 不是子 agent。
-- **Active 子 agent**：`.claude/agents/<name>.md` 单文件 + frontmatter（name / description / tools / model）。这是 Claude Code 原生认的格式，用 Agent tool 或 "use the X subagent" 派工。
-- **Slot 子 agent**：草稿在 [templates/slot-agents/](templates/slot-agents/)，**未注册**（不可被 dispatch）。招聘 = 复制草稿到 `.claude/agents/<name>.md`。
+## Current Headcount
 
----
-
-## 当前编制（MVP，2026-06-26 立）
-
-### Active（在岗 + 默认可调度）
+### Active
 
 | Role | Agent | Spec | Owner | Joined | Notes |
 |---|---|---|---|---|---|
-| 项目经理 | `pm` | [CLAUDE.md](CLAUDE.md) | CTO 直管 | 2026-06-26 | 主 session；不直接写代码 |
-| 开发 | `dev` | [.claude/agents/dev.md](.claude/agents/dev.md) | PM | 2026-06-26 | 写代码、跑测试；必跑 Implemented≠Verified 四件套 |
-| 评审 | `reviewer` | [.claude/agents/reviewer.md](.claude/agents/reviewer.md) | PM | 2026-06-26 | Cold-context；无 Write 工具（工具层强制只读） |
-| 复盘 | `retro` | [.claude/agents/retro.md](.claude/agents/retro.md) | PM | 2026-06-26 | 每 closed work 必 fire；写 post_mortems |
-| 调研 | `explore` | [.claude/agents/explore.md](.claude/agents/explore.md) | PM | 2026-06-26 | 无 Write 工具（强制只读）；输出结构化笔记 |
-| 前端 / UIUX | `frontend` | [.claude/agents/frontend.md](.claude/agents/frontend.md) | PM | 2026-06-26 | UI + 交互；产品交互护城河 |
-| 测试 | `qa` | [.claude/agents/qa.md](.claude/agents/qa.md) | PM | 2026-06-26 | Outcome 把关（vs reviewer 的 process 把关） |
+| Project manager | `pm` | [AGENTS.md](AGENTS.md) | CTO | 2026-07-03 | Main Codex session; coordinates but does not normally implement product code |
+| Development | `dev` | [.codex/agents/dev.toml](.codex/agents/dev.toml) | PM | 2026-07-03 | Implements code and provides four-piece verification evidence |
+| Review | `reviewer` | [.codex/agents/reviewer.toml](.codex/agents/reviewer.toml) | PM | 2026-07-03 | Cold-context, read-only adversarial review |
+| Retro | `retro` | [.codex/agents/retro.toml](.codex/agents/retro.toml) | PM | 2026-07-03 | Post-mortems, lessons, calibration |
+| Exploration | `explore` | [.codex/agents/explore.toml](.codex/agents/explore.toml) | PM | 2026-07-03 | Read-only research and codebase mapping |
+| Frontend / UIUX | `frontend` | [.codex/agents/frontend.toml](.codex/agents/frontend.toml) | PM | 2026-07-03 | UI, UX, accessibility, visual state evidence |
+| QA | `qa` | [.codex/agents/qa.toml](.codex/agents/qa.toml) | PM | 2026-07-03 | Outcome testing; writes tests, not fixes |
 
-### Slot（草稿落、不算 headcount、未注册）
+### Slots
 
-| Role | Draft | 招聘触发条件 |
+| Role | Draft | Hire trigger |
 |---|---|---|
-| `algo` | [templates/slot-agents/algo.md](templates/slot-agents/algo.md) | 需要专业算法设计 / 复杂度分析 / ML |
-| `architect` | [templates/slot-agents/architect.md](templates/slot-agents/architect.md) | 跨模块技术选型 / 大重构；PM hold 不住时 |
-| `devops` | [templates/slot-agents/devops.md](templates/slot-agents/devops.md) | CI / 部署 / 监控成为瓶颈 |
-| `data` | [templates/slot-agents/data.md](templates/slot-agents/data.md) | 数据管道 / 报表 / 分析需求 |
+| `algo` | [templates/codex-slot-agents/algo.toml](templates/codex-slot-agents/algo.toml) | Algorithm design, complexity, ML, or measurement-heavy performance work |
+| `architect` | [templates/codex-slot-agents/architect.toml](templates/codex-slot-agents/architect.toml) | Cross-module architecture, ADRs, major refactor design |
+| `devops` | [templates/codex-slot-agents/devops.toml](templates/codex-slot-agents/devops.toml) | CI, deployment, infrastructure, monitoring |
+| `data` | [templates/codex-slot-agents/data.toml](templates/codex-slot-agents/data.toml) | ETL, analytics, dashboards, data quality |
 
----
+## Hiring Discipline
 
-## 招聘纪律（binding，PM 必读）
+1. Every new active agent needs a hire case in `journal/decisions/YYYY-MM-DD_hire_<role>.md`.
+2. CTO approval is required before copying a slot into `.codex/agents/`.
+3. Every agent spec must include scope, writable paths, cannot-do boundaries, and output format.
+4. PM explains why existing active agents cannot do the work well enough.
+5. Do not add headcount "just in case"; slots are the default resting state.
 
-1. **每招一个 agent 必须先写"为什么必要"**——不能 "以防万一" 招人。case 落 `journal/decisions/YYYY-MM-DD_hire_<role>.md`
-2. **招聘 = 复制 `templates/slot-agents/<role>.md` 到 `.claude/agents/<role>.md`**（或新建），CTO 拍板后才注册
-3. **每个 spec 必带 owned_paths 边界 + cannot_do 清单**（写在 .md body 里）
-4. **PM → CTO 报 case**：哪些任务 PM 自己干不了 / 现有 agent 干不好 / 这个新人能解决什么 / 没活干怎么办
-5. **不能堆人**——slot 是默认状态，只有 case 充分才 instantiate
+## Role Boundary Summary
 
----
+- Product code: `dev` / `frontend` write; `reviewer` / `explore` read only.
+- Tests: `qa` may write tests; it does not patch product code.
+- `journal/decisions/`: PM writes.
+- `journal/post_mortems/`, `memory/eng-lessons.md`, `state/calibration.json`: retro writes.
+- `state/board.md`, `ORG.md`: PM writes.
+- `state/INBOX.md`: PM owns URGENT; agents may add FYI / WAITING.
+- `memory/team-operating-model.md`: CTO + PM.
 
-## 角色边界速查（谁能写哪些文件）
-
-详见 [memory/team-operating-model.md](memory/team-operating-model.md) "角色边界" 章节。简要：
-
-- 代码（`src/`、`app/`、...）：**dev / frontend** 写，其他人**只读**（reviewer / explore 工具层就没有 Write）
-- `journal/decisions/`：**PM** 写　|　`journal/post_mortems/`：**retro** 写
-- `journal/reviews/`：reviewer 结论由 **PM** 归档　|　`journal/qa-reports/`：qa 报告由 **PM** 归档
-- `state/INBOX.md` URGENT：**PM**；FYI / WAITING：所有 agent
-- `state/board.md` / `ORG.md`：**PM** 写
-- `memory/team-operating-model.md`：**CTO + PM**　|　`memory/eng-lessons.md`：**retro**
-
----
-
-## 招聘 / 解雇 / 转 slot 日志（append-only）
+## Hiring / Deactivation Log
 
 | Date | Action | Role | Reason | Decision Doc |
 |---|---|---|---|---|
-| 2026-06-26 | 初立 MVP 编制 | dev / reviewer / retro / explore / frontend / qa | CTO 拍板 6 人 | [2026-06-26_template_design.md](journal/decisions/2026-06-26_template_design.md) |
-| 2026-06-26 | 迁移到 native wiring | 全体 | 三件套非原生格式，cold-start 暴露 | [2026-06-26_native_agent_wiring.md](journal/decisions/2026-06-26_native_agent_wiring.md) |
+| 2026-06-26 | Initial Claude Code MVP | dev / reviewer / retro / explore / frontend / qa | CTO approved 6 active agents | [2026-06-26_template_design.md](journal/decisions/2026-06-26_template_design.md) |
+| 2026-06-26 | Claude Code native wiring migration | all | Directory-based specs did not register as native agents | [2026-06-26_native_agent_wiring.md](journal/decisions/2026-06-26_native_agent_wiring.md) |
+| 2026-07-03 | Codex native version | all | Port PM entry to `AGENTS.md` and agents to `.codex/agents/*.toml` | [2026-07-03_codex-native-version.md](journal/decisions/2026-07-03_codex-native-version.md) |
