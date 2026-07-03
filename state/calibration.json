@@ -1,16 +1,29 @@
 {
   "schema_version": "0.1",
-  "last_updated": null,
+  "last_updated": "2026-06-26",
   "samples": {
     "estimation_accuracy": {
       "description": "estimated_hours vs actual_hours, per task",
-      "n": 0,
-      "data": []
+      "n": 1,
+      "data": [
+        {
+          "task_id": "s01-01",
+          "date": "2026-06-26",
+          "estimated_hours_low": 4,
+          "estimated_hours_high": 5,
+          "estimated_hours_mid": 4.5,
+          "actual_hours": 6.5,
+          "overrun_pct": 44,
+          "cause": "unplanned_review_fix_cycles",
+          "note": "两轮未预期 review->fix 循环（修复轮新引入 2 major），非 scoping/架构误判。n=1 不调 PM 估时系数。待验证 hypothesis: 接线类若触碰并发/全局状态按 review-fix 加 buffer，攒 >=3 同类样本再定。"
+        }
+      ]
     },
     "reviewer_severity_vs_qa_outcome": {
       "description": "reviewer 打的 severity vs qa 实际 outcome（pass/fail）",
       "n": 0,
-      "data": []
+      "data": [],
+      "note_s01-01": "s01-01 无可配对 datapoint：GUI macOS app 无法自动 qa（无 computer-use 驱动 GUI）。仅记 reviewer 维度：一审 2 major + 二审 2 major（修复轮新引入）= 4 major 全 fix, 0 blocker, 0 逃逸到 PM 终验之后。"
     },
     "retro_brier_score": {
       "description": "PM 派工时给的 confidence vs 实际 ship 与否",

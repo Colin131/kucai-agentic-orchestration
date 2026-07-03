@@ -94,7 +94,7 @@ CTO --(goal)--> PM
                  │
                  ├── 写 goals/<id>_<title>.md 派工合同（GOAL_TEMPLATE.md 结构）
                  │
-                 ├── 选 agent dispatch（Agent tool 调子 agent）
+                 ├── 选 agent dispatch（Codex custom agent / subagent）
                  │       │
                  │       └── agent 完成、自报 + Implemented≠Verified 四件套证据
                  │

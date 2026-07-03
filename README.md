@@ -2,18 +2,18 @@
 
 # kucai-agentic-orchestration
 
-**一套纪律驱动的 Claude Code 多-agent 研发编排模板**
+**一套纪律驱动的 Codex 多-agent 研发编排模板**
 
-*A discipline-driven multi-agent software org that runs inside Claude Code.*
+*A discipline-driven multi-agent software organization for Codex.*
 
-![powered by Claude Code](https://img.shields.io/badge/powered%20by-Claude%20Code-D97757?style=flat-square)
+![powered by Codex](https://img.shields.io/badge/powered%20by-Codex-111111?style=flat-square)
 ![team](https://img.shields.io/badge/team-6%20active%20%2B%204%20slots-4C9AFF?style=flat-square)
 ![discipline](https://img.shields.io/badge/process%20%E2%89%A0%20outcome-binding-2EA043?style=flat-square)
-![status](https://img.shields.io/badge/v1.0-validated-success?style=flat-square)
+![status](https://img.shields.io/badge/v1.0--codex-draft-blue?style=flat-square)
 
 </div>
 
-> **想把这套编排装进另一个项目？** 让那个项目的 Claude Code session 读 **[BOOTSTRAP.md](BOOTSTRAP.md)** —— 一份自包含的 install 指令，照着执行就能原样重建（含 native 格式 + 重启注册 + binding 纪律 + 已知坑），无需访问本 repo。
+> **想把这套编排装进另一个 Codex 项目？** 让目标项目的 Codex session 读 [BOOTSTRAP_CODEX.md](BOOTSTRAP_CODEX.md)。它是 Codex 原生安装指令，包含 `AGENTS.md`、`.codex/agents/*.toml`、binding 纪律和通电检查。
 
 ---
 
@@ -21,11 +21,32 @@
 
 把一家 **AI 软件公司的研发线**收进一个 repo：
 
-- 你是 **CTO** —— 提项目背景 + 需求，给 headcount，拍板。
-- 一个 **PM**（= 在本 repo 打开 claude 的主 session）—— 拆任务、写派工合同、dispatch 子 agent、验收产出、维护看板、向你汇报、每件 closed work 召复盘。**PM 不直接写产品代码。**
-- 一队 **native 子 agent** —— dev / reviewer / qa / frontend / explore / retro，各有边界、各有不能做的事。
+- 你是 **CTO**：提供项目背景、需求、headcount，并拍板关键选择。
+- 主 Codex session 是 **PM**：读 `AGENTS.md`，拆任务、写 goal 合同、dispatch custom agents、验收证据、维护看板、向 CTO 汇报。
+- `.codex/agents/*.toml` 是员工 agent：`dev` / `reviewer` / `qa` / `frontend` / `explore` / `retro`。
 
-> **模板的价值不是文件结构，是 binding 纪律** —— 让"做完了"必须被证据证明，让评审独立而有效，让复盘真正改进下一轮。
+模板的价值不是文件结构，而是 binding 纪律：让“做完了”必须被证据证明，让评审保持独立，让复盘能改变下一轮行为。
+
+---
+
+## Codex 原生结构 · Native Wiring
+
+Codex 的入口和 Claude Code 不同：
+
+| Layer | Codex version | Purpose |
+|---|---|---|
+| PM 指令 | `AGENTS.md` | 项目级 PM 操作手册，Codex 启动时加载 |
+| Subagent 配置 | `.codex/agents/*.toml` | Codex custom agents，每个文件一个员工 |
+| Subagent 全局限制 | `.codex/config.toml` | `agents.max_threads` / `agents.max_depth` |
+| Slot 草稿 | `templates/codex-slot-agents/*.toml` | 未注册员工，招聘后复制进 `.codex/agents/` |
+| 运营状态 | `state/` `memory/` `journal/` `goals/` | PM 办公室与组织记忆 |
+
+官方 Codex 规则要点：
+
+- `AGENTS.md` 是 Codex 项目 guidance 文件。
+- custom agents 是 `.codex/agents/*.toml`。
+- 每个 custom agent 至少包含 `name`、`description`、`developer_instructions`。
+- 可选地设置 `model`、`model_reasoning_effort`、`sandbox_mode` 等。
 
 ---
 
@@ -33,34 +54,32 @@
 
 ```mermaid
 flowchart TD
-    CTO["CTO · 用户<br/>提需求 · 给 headcount · 拍板"]
-    PM["PM · 主 session<br/>派工 · 验收 · 复盘 · 汇报"]
+    CTO["CTO · 用户<br/>需求 · headcount · 拍板"]
+    PM["PM · Codex 主 session<br/>AGENTS.md<br/>派工 · 验收 · 复盘 · 汇报"]
     CTO -->|summon| PM
 
-    PM --> DEV["dev<br/>实现 + 四件套自验"]
-    PM --> FE["frontend<br/>UI + a11y/响应/错误态"]
-    PM --> REV["reviewer<br/>cold-context 对抗评审"]
-    PM --> QA["qa<br/>outcome 四类测试"]
-    PM --> EXP["explore<br/>只读调研"]
-    PM --> RETRO["retro<br/>process×outcome 复盘"]
+    PM --> DEV["dev.toml<br/>实现 + 四件套自验"]
+    PM --> FE["frontend.toml<br/>UI + 交互 + 状态完整性"]
+    PM --> REV["reviewer.toml<br/>cold-context 对抗评审"]
+    PM --> QA["qa.toml<br/>outcome 四类测试"]
+    PM --> EXP["explore.toml<br/>只读调研"]
+    PM --> RETRO["retro.toml<br/>process×outcome 复盘"]
 
-    PM -.招聘才上岗.-> SLOTS["slots · algo / architect / devops / data"]
+    PM -.招聘才上岗.-> SLOTS["templates/codex-slot-agents<br/>algo / architect / devops / data"]
 
     style CTO fill:#D97757,color:#fff,stroke:#b85c3f
     style PM fill:#4C9AFF,color:#fff,stroke:#2f6fd1
     style SLOTS fill:#eee,color:#666,stroke:#bbb,stroke-dasharray:4 3
 ```
 
-| Agent | 何时派 | 关键纪律 | 能写 |
+| Agent | 何时派 | 关键纪律 | Codex config |
 |---|---|---|---|
-| `dev` | 实现功能 / 修 bug / 写单测 | Implemented≠Verified 四件套 | `src/` `tests/` |
-| `frontend` | 前端 UI + 交互 | a11y / responsive / 错误态三件套 + 视觉证据 | UI 层 |
-| `reviewer` | PR 评审 | cold-context · 工具层无 Write · 零 commit-fix | *只读* |
-| `qa` | outcome 验收 | golden / edge / error / regression 四类 | `tests/` |
-| `explore` | 只读调研 | 只 surface 事实、带 source、不做判断 | *只读* |
-| `retro` | closed work 复盘 | process×outcome 四象限 + 教训→spec 改动 | `journal/post_mortems/` 等 |
-
-> **Slot**（`algo` / `architect` / `devops` / `data`）= 储备草稿，**未注册**。招聘 = 写 hire case → CTO 拍板 → 复制进 `.claude/agents/`。按需扩编，不冗余。
+| `dev` | 实现功能 / 修 bug / 写单测 | Implemented≠Verified 四件套 | `.codex/agents/dev.toml` |
+| `frontend` | UI / UX / 交互状态 | a11y / responsive / error state + visual evidence | `.codex/agents/frontend.toml` |
+| `reviewer` | PR / diff 评审 | cold-context、read-only、零 commit-fix | `.codex/agents/reviewer.toml` |
+| `qa` | outcome 验收 | golden / edge / error / regression | `.codex/agents/qa.toml` |
+| `explore` | 只读调研 | 带 source 的事实，不做推荐 | `.codex/agents/explore.toml` |
+| `retro` | closed work 复盘 | process×outcome 四象限，教训翻成行为改动 | `.codex/agents/retro.toml` |
 
 ---
 
@@ -69,121 +88,124 @@ flowchart TD
 ```mermaid
 flowchart LR
     A["CTO 需求"] --> B["goal 合同"]
-    B --> C["dispatch 子 agent"]
+    B --> C["Codex dispatch custom agent"]
     C --> D{"四件套验收"}
     D -->|证据缺| C
     D -->|证据齐| E{"reviewer<br/>cold-context"}
     E -->|reject / fixes| C
-    E -->|accept| F["qa outcome"]
-    F --> G["交付 PR"]
+    E -->|accept| F["qa outcome<br/>when useful"]
+    F --> G["branch / PR"]
     G --> H["retro"]
-    H --> I["向 CTO 汇报"]
-    H -.教训沉淀进 spec.-> B
+    H --> I["PM 向 CTO 汇报"]
+    H -.教训沉淀.-> B
 
     style D fill:#2EA043,color:#fff,stroke:#1c7430
     style E fill:#4C9AFF,color:#fff,stroke:#2f6fd1
     style H fill:#8957e5,color:#fff,stroke:#6b3fc0
 ```
 
-> **派工必走 goal 合同**，不口语化派工 —— 否则 reviewer/retro 无法独立判断，团队失去可追溯的判断依据。
-
 ---
 
-## 核心纪律 · Binding discipline
+## 核心纪律 · Binding Discipline
 
-> 这几条是非协商的，是这套编排能挡住问题的根本。完整 10 条见 [memory/team-operating-model.md](memory/team-operating-model.md)。
-
-| 纪律 | 一句话 |
+| Discipline | Rule |
 |---|---|
-| **Implemented ≠ Verified** | 说"做完了"必须给四件套证据：git 干净 · 真实 commit · 测试 pass · 冷启动复跑。PM 信证据不信自报。 |
-| **Process ≠ Outcome** | 复盘分两次评分：好结果坏过程 = 走运（不奖励），坏结果好过程 = 倒霉（不改流程）。拒绝塌缩成"上线了 = 好"。 |
-| **Cold-context 对抗评审** | reviewer 只读 diff，不读 dev 的"为什么"；工具层无 Write，不下场改代码（零例外）。 |
-| **owned_paths 边界** | 每个 agent 只写自己的目录，越界 raise PM、不擅自扩 scope。 |
-| **n=1 不改默认** | 1 次 = 轶事，30 次 = 信号。教训没有 ≥2 例同向支撑，只标 OBSERVATION。 |
-| **No 平话** | 每条教训必须翻成具体 spec / 行为改动，否则等于没学到。 |
+| Implemented is not verified | “做完了”必须有 git clean、真实 commit、测试通过、冷启动复跑证据。 |
+| Process is not outcome | 复盘分开评分：好结果坏过程是 lucky，坏结果好过程是 unlucky。 |
+| Cold-context review | reviewer 只读 goal + diff + source，不读 dev 的理由。 |
+| Reviewer / QA never fix | 评审和测试只报告，不提交修复。 |
+| Owned paths | agent 只写授权路径，越界 raise PM。 |
+| n=1 does not change defaults | 单例只记 observation，不直接改默认流程。 |
+| No generic lessons | 教训必须变成具体 spec/checklist/goal-template 改动。 |
+| PM owns the repo process | 编排整合进我们拥有的 repo 后，本规则主导。 |
 
 ---
 
-## 实战验证 · Validation
+## 实战来源 · Validation
 
-> 模板 v1.0 已完成一次真实任务压测：给一个 macOS 录音 app（外部 repo）加"查看原始转录"功能。
+Claude Code 版 v1.0 已通过一次真实任务压测：给一个 macOS 录音 app 增加“查看原始转录”功能，跑通：
 
-完整链路跑通：`explore → dev → reviewer → dev → reviewer → dev → PM 终验 → 交付 PR → retro`。cold-context 评审两轮独立发现真问题：
+`explore -> dev -> reviewer -> dev -> reviewer -> dev -> PM final check -> PR -> retro`
 
-| 轮次 | 发现 | 性质 |
-|---|---|---|
-| 首审 | dev 自标的 2 个不确定点，reviewer 在**未被告知**的前提下独立命中 | 设计兑现 |
-| 二审 | 修复轮*新引入*的一个 data race，被一条"看起来线程安全"的注释掩盖 | 高危 · 潜伏 |
-| 二审 | 一个自指（tautology）测试：被测代码改坏也不会失败 | 高危 · 潜伏 |
+本 Codex 版是对那条流程的原生迁移：把 `CLAUDE.md` / `.claude/agents/*.md` 改为 `AGENTS.md` / `.codex/agents/*.toml`，同时保留已经证明有效的约束：
 
-**误报率 ≈ 0**（约 13 条 findings，无一是对不存在问题的告警）。其中假测试一条由 dev 事后用 fault-injection 客观证伪，不依赖任何主观判断。
+- cold-context reviewer
+- read-only reviewer/explore sandbox
+- dev 四件套自证
+- retro process×outcome 复盘
+- reviewer 对 self-justifying comments 和 tautology tests 的强制检查
 
-> 复盘同样受纪律约束：retro 将本轮判为 `earned win`，但保留 outcome 星号 —— GUI 行为仅有手动测试计划、未经人工执行，不因"PR 已提交"给满分。
+Codex 版当前状态：**structural migration complete**。下一步应在一个 scratch 项目中按 `BOOTSTRAP_CODEX.md` 做一次 outcome 验证。
 
 ---
 
-## 快速开始 · Quick start
+## 快速开始 · Quick Start
 
 ```bash
-# 1. 以本模板为根开发，或 clone 进你的项目
-git clone <this-repo> && cd <your-project>
-
-# 2. 改 ORG.md：项目名 / 想留或砍的 agent
-# 3. 启动——主 session 自动载入 CLAUDE.md，你就是 PM
-claude
+git clone <this-repo>
+cd kucai-agentic-orchestration
+codex
 ```
 
-启动后跑**启动 SOP** → CTO 给第一个 goal（一句话即可）→ PM 自动走 `写合同 → 派工 → 四件套验收 → reviewer 二审 → 推看板 → 召 retro → 汇报`。
+进入 Codex 后：
 
-> **注意**：native agent 只在 session 启动时注册。新建 / 改完 `.claude/agents/*.md` 后**必须重启 claude**，并在 available-agents 列表里确认 `dev` / `reviewer` 等已出现（不要靠"调用成功"判断 —— 会撞内置 `Explore` 给假阳性）。
->
-> **装进别的项目** → 用 **[BOOTSTRAP.md](BOOTSTRAP.md)**。
+1. Codex 读取 `AGENTS.md`，主 session 成为 PM。
+2. PM 运行 startup SOP。
+3. CTO 给一个小目标。
+4. PM 写 `goals/<id>_<slug>.md`。
+5. PM dispatch `.codex/agents/` 中的 custom agent。
+6. PM 验收证据、调 reviewer、调 retro。
+
+把这套装进别的项目：见 [BOOTSTRAP_CODEX.md](BOOTSTRAP_CODEX.md)。
 
 ---
 
-## 结构 · Structure
+## 文件结构 · Structure
 
-```
-CLAUDE.md                        # PM 操作手册（主 session 自动载入）
-BOOTSTRAP.md                     # 装进别的项目的 install 指令
-.claude/agents/<role>.md         # 6 个 active 子 agent（native 单文件 + frontmatter）
-templates/slot-agents/<role>.md  # 4 个 slot 草稿（未注册，招聘时复制进 .claude/agents/）
-ORG.md                           # 花名册 + headcount + 招聘纪律
+```text
+AGENTS.md                          # Codex PM 操作手册
+BOOTSTRAP_CODEX.md                 # 安装到其他 Codex 项目的说明
+.codex/
+  config.toml                      # subagent 全局设置
+  agents/
+    dev.toml
+    reviewer.toml
+    explore.toml
+    frontend.toml
+    qa.toml
+    retro.toml
+templates/
+  codex-slot-agents/
+    algo.toml
+    architect.toml
+    devops.toml
+    data.toml
+ORG.md
 memory/
-  team-operating-model.md        # 运营哲学 + 角色边界 + binding 总册
-  eng-lessons.md                 # 累积工程教训（retro 写）
 state/
-  INBOX.md                       # URGENT / FYI / WAITING
-  board.md                       # sprint 看板
-  calibration.json               # 估时 / 质量预测准度
 journal/
-  decisions/                     # PRD / 选型 / scope / 招聘（PM 写）
-  post_mortems/                  # 复盘（retro 写）
-  reviews/  qa-reports/          # reviewer / qa 产出归档
-goals/GOAL_TEMPLATE.md           # 派工合同模板
+goals/
+
+# Historical Claude Code version kept for reference:
+CLAUDE.md
+.claude/agents/*.md
+BOOTSTRAP.md
 ```
 
 ---
 
-## 灵感来源 · Inspiration
+## 参考 · Sources
 
-| 来源 | 借鉴了什么 |
-|---|---|
-| 资管 desk 内部实践 | process ≠ outcome · 跟踪 rejected · n=1 不改方向 · 边界硬 |
-| [evolab/cto-orchestration](https://github.com/martin1847/evolab/tree/main/skills/cto-orchestration) | goal 文档强制结构 · Implemented ≠ Verified 四件套 · cold-context 评审 |
-| [bernstein](https://github.com/sipyourdrink-ltd/bernstein) | `owned_paths` 边界 · role spec 结构 · bulletin board |
-| [claude-squad](https://github.com/smtg-ai/claude-squad) | 一 agent 一 worktree 硬隔离 |
-
-**明确不采用**：tmux send-keys 编排载体（用原生 Agent tool）· HMAC 审计链（git history 已足够）· "编排者绝不写代码"铁律（PM 可 ≤5 行 surgical）· 合规级 runtime 子系统（超出范围）。
-
-详细取舍：[journal/decisions/](journal/decisions/)（含 [模板设计](journal/decisions/2026-06-26_template_design.md) + [native wiring 迁移](journal/decisions/2026-06-26_native_agent_wiring.md)）。
+- Codex `AGENTS.md` guidance: project instructions are loaded from `AGENTS.md` files.
+- Codex custom agents: project agents live in `.codex/agents/*.toml` and define `name`, `description`, and `developer_instructions`.
+- Prior internal validation: `journal/post_mortems/2026-06-26_s01-01_first-orchestration-round.md`.
 
 ---
 
 <div align="center">
 
-**v1.0** · 私有 @ Colin131 · 已通过首次真实任务压测
+**Codex branch** · `codex/codex-orchestration-version`
 
-*Built with [Claude Code](https://claude.com/claude-code) · 运营哲学见 [team-operating-model](memory/team-operating-model.md)*
+*Historical Claude Code version remains in the repository for comparison.*
 
 </div>
