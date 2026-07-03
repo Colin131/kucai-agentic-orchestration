@@ -11,7 +11,7 @@
 
 | task_id | title | owner | branch | status | est_h | actual_h | notes |
 |---|---|---|---|---|---|---|---|
-| — | _暂无_ | | | | | | |
+| s01-01 | 查看原始转录文本 + 按需回填 | ✅ closed | `feat/raw-transcript-view` (meeting_recorder) | ✅ 交付 PR #1 + retro 完成；GUI 手动验证待 CTO | 4-5h | ~6.5h | PM 冷启动终验 11 测试 green；[PR](https://github.com/IndustrialMind-Dev/meeting_recorder/pull/1)；[post-mortem](journal/post_mortems/2026-06-26_s01-01_first-orchestration-round.md)；5 教训 draft 待采纳 |
 
 ---
 
