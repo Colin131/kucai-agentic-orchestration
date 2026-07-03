@@ -40,6 +40,12 @@ reviewer 验收时**必须独立 confirm 这 4 项**，不能信 dev 自报。
 
 教训不进 `eng-lessons.md` + 不改某个 spec / 模板 = 没学到。
 
+### 6. Delegation-first：PM 不能默认下场扮演所有岗位
+
+Codex 主 session 很容易直接扮演 dev / reviewer / qa / explore / retro 把事情做完。那不是 orchestration，是单 agent 角色扮演。PM 的默认职责是拆解、派工、验收、决策、汇报；实现、评审、测试、调研、复盘默认派给对应 custom agent。
+
+PM 只有在任务属于 PM-owned 文件，或满足 ≤5 行 surgical exception 时，才可以不派工直接做。否则不派工必须在 goal / decision / final report 中写明理由。
+
 ---
 
 ## 角色边界（谁能写哪些文件）

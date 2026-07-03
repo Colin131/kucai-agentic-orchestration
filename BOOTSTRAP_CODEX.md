@@ -66,6 +66,7 @@ Do not start with a large product rewrite. The first task validates orchestratio
 
 ## Non-Negotiable Rules
 
+- PM delegates by default; implementation/review/testing/research/retro work goes to the matching custom agent unless explicitly PM-owned or <=5-line surgical
 - never commit directly to main/master
 - PM writes goals before delegation
 - dev self-reports four-piece evidence
@@ -73,6 +74,8 @@ Do not start with a large product rewrite. The first task validates orchestratio
 - reviewer/QA never commit fixes
 - retro separates process from outcome
 - n=1 produces observations, not default changes
+
+If PM decides not to delegate, the reason must be written in the goal, decision log, or final report. This prevents Codex from quietly turning the PM session into an all-purpose implementation thread.
 
 ## Compatibility Note
 
@@ -84,4 +87,3 @@ This repository keeps the older Claude Code files as historical reference. For C
 - `BOOTSTRAP_CODEX.md`
 
 Do not use `.claude/agents/*.md` as the active Codex wiring.
-
