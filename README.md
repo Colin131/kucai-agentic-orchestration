@@ -187,3 +187,7 @@ goals/GOAL_TEMPLATE.md           # 派工合同模板
 *Built with [Claude Code](https://claude.com/claude-code) · 运营哲学见 [team-operating-model](memory/team-operating-model.md)*
 
 </div>
+
+## License
+
+Original work in this repository is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Third-party materials remain subject to their respective terms.
